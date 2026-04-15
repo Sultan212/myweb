@@ -1,1 +1,526 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <title>Hava Durumu | Mobil Uygulama</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
 
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(145deg, #0b2b3f 0%, #1a4c6e 100%);
+            min-height: 100vh;
+            padding: 20px 16px 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Ana container */
+        .app-container {
+            max-width: 550px;
+            width: 100%;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(8px);
+            border-radius: 48px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+            padding: 24px 20px 32px;
+            transition: all 0.2s ease;
+        }
+
+        /* Başlık */
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .header h1 {
+            font-size: 2.1rem;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            color: white;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .header h1 span {
+            font-size: 1.9rem;
+        }
+        .sub {
+            color: rgba(255,255,240,0.85);
+            font-size: 0.85rem;
+            margin-top: 6px;
+            font-weight: 400;
+        }
+
+        /* Arama kutusu */
+        .search-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+        .search-box {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+        .search-box input {
+            flex: 1;
+            padding: 14px 18px;
+            border: none;
+            border-radius: 60px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: 0.2s;
+            font-weight: 500;
+            outline: none;
+        }
+        .search-box input:focus {
+            background: white;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+        }
+        .search-box button {
+            background: #ffb74d;
+            border: none;
+            border-radius: 60px;
+            width: 52px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            color: #2c3e2f;
+            font-weight: bold;
+        }
+        .search-box button:active {
+            transform: scale(0.96);
+            background: #ffa01e;
+        }
+        .location-btn {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.5);
+            border-radius: 60px;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .location-btn:active {
+            background: rgba(255,255,255,0.4);
+            transform: scale(0.98);
+        }
+
+        /* Hava kartı */
+        .weather-card {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(12px);
+            border-radius: 48px;
+            padding: 24px 20px;
+            margin-top: 12px;
+            transition: all 0.3s;
+            box-shadow: 0 12px 24px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .city-name {
+            font-size: 1.9rem;
+            font-weight: 700;
+            text-align: center;
+            color: white;
+            letter-spacing: -0.3px;
+            word-break: break-word;
+            margin-bottom: 12px;
+        }
+        .weather-main {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 16px 0;
+        }
+        .weather-icon {
+            font-size: 5rem;
+            filter: drop-shadow(2px 8px 12px rgba(0,0,0,0.3));
+        }
+        .temperature {
+            font-size: 4rem;
+            font-weight: 800;
+            color: white;
+            line-height: 1;
+            margin: 8px 0;
+            letter-spacing: -2px;
+        }
+        .feels-like {
+            font-size: 1rem;
+            color: rgba(255,255,240,0.85);
+            margin-bottom: 8px;
+        }
+        .weather-desc {
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: #fff3e0;
+            text-transform: capitalize;
+            background: rgba(0,0,0,0.2);
+            padding: 5px 14px;
+            border-radius: 50px;
+            display: inline-block;
+        }
+        .details {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+        .detail-item {
+            background: rgba(0,0,0,0.25);
+            flex: 1;
+            border-radius: 40px;
+            padding: 12px 8px;
+            text-align: center;
+            backdrop-filter: blur(4px);
+        }
+        .detail-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #e0f2fe;
+        }
+        .detail-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: white;
+            margin-top: 6px;
+        }
+        .error-msg {
+            background: rgba(220, 53, 69, 0.9);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 60px;
+            text-align: center;
+            margin-top: 20px;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        .loading {
+            text-align: center;
+            color: white;
+            padding: 30px 20px;
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+        .loading::after {
+            content: " ⏳";
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+        footer {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 0.7rem;
+            color: rgba(255,255,245,0.6);
+        }
+        button, .location-btn {
+            cursor: pointer;
+            user-select: none;
+        }
+        /* mobil iyileştirme */
+        @media (max-width: 480px) {
+            body {
+                padding: 16px 12px;
+            }
+            .app-container {
+                padding: 18px 16px;
+            }
+            .temperature {
+                font-size: 3.2rem;
+            }
+            .weather-icon {
+                font-size: 4rem;
+            }
+            .city-name {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <h1>
+            <span>🌤️</span> Hava Durumu
+        </h1>
+        <div class="sub">Güncel · Anlık · Güvenilir</div>
+    </div>
+
+    <div class="search-section">
+        <div class="search-box">
+            <input type="text" id="cityInput" placeholder="Şehir adı girin, örn: İstanbul, London, Tokyo" autocomplete="off">
+            <button id="searchBtn" aria-label="Hava durumunu ara">🔍</button>
+        </div>
+        <button id="locationBtn" class="location-btn">
+            📍 Mevcut Konumumu Kullan
+        </button>
+    </div>
+
+    <div id="weatherContent">
+        <!-- Dinamik içerik buraya gelecek: kart veya yükleniyor/hatalar -->
+        <div class="weather-card" style="text-align: center; opacity: 0.9;">
+            <div class="city-name">Hazır</div>
+            <div class="weather-main">
+                <div class="weather-icon">🌍</div>
+                <div class="temperature">-- °C</div>
+                <div class="feels-like">Hissedilen: --°</div>
+                <div class="weather-desc">Bir şehir arayın</div>
+            </div>
+            <div class="details">
+                <div class="detail-item">
+                    <div class="detail-label">Nem</div>
+                    <div class="detail-value">--%</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Rüzgar</div>
+                    <div class="detail-value">-- km/h</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>⚡ Açık kaynak hava durumu · Open‑Meteo API</footer>
+</div>
+
+<script>
+    // ---------- Open-Meteo API (ücretsiz, anahtar yok) ----------
+    // Geocoding: Open-Meteo geocoding API ile şehir adı -> koordinat
+    // Hava durumu: current parametreleri ile (sıcaklık, nem, rüzgar, weather code)
+    
+    const cityInput = document.getElementById('cityInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const locationBtn = document.getElementById('locationBtn');
+    const weatherContent = document.getElementById('weatherContent');
+
+    // Hava durumu kodlarını (WMO) ikon ve metne dönüştürme
+    function getWeatherInterpretation(code) {
+        // WMO Kodları referans: https://open-meteo.com/en/docs
+        if (code === 0) return { text: "Açık", icon: "☀️" };
+        if (code === 1 || code === 2) return { text: "Az Bulutlu", icon: "🌤️" };
+        if (code === 3) return { text: "Kapalı", icon: "☁️" };
+        if (code >= 45 && code <= 48) return { text: "Sisli", icon: "🌫️" };
+        if ((code >= 51 && code <= 57) || (code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return { text: "Yağmurlu", icon: "🌧️" };
+        if (code >= 71 && code <= 77) return { text: "Karlı", icon: "❄️" };
+        if (code >= 95 && code <= 99) return { text: "Fırtınalı", icon: "⛈️" };
+        return { text: "Karışık", icon: "🌥️" };
+    }
+
+    // Hata gösterimi
+    function showError(message) {
+        weatherContent.innerHTML = `
+            <div class="error-msg">
+                ⚠️ ${message}<br>
+                <span style="font-size:0.8rem;">Lütfen tekrar deneyin.</span>
+            </div>
+        `;
+    }
+
+    function showLoading() {
+        weatherContent.innerHTML = `<div class="loading">Hava durumu aranıyor</div>`;
+    }
+
+    // Ana hava durumunu getir (enlem, boylam, opsiyonel şehir adı)
+    async function fetchWeatherByCoords(lat, lon, customCityName = null) {
+        showLoading();
+        try {
+            // Open-Meteo Current Weather: sıcaklık, nem, rüzgar, hava kodu
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relativehumidity_2m,wind_speed_10m,weather_code&timezone=auto`;
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`API hatası: ${response.status}`);
+            const data = await response.json();
+            
+            if (!data.current) throw new Error("Geçersiz veri alındı.");
+            
+            const current = data.current;
+            const temp = Math.round(current.temperature_2m);
+            const humidity = current.relativehumidity_2m;
+            const windSpeed = Math.round(current.wind_speed_10m);
+            const weatherCode = current.weather_code;
+            const weatherInfo = getWeatherInterpretation(weatherCode);
+            
+            // Hissedilen sıcaklık yaklaşık (Open-Meteo'da direkt yok ama basit formül veya wind chill? 
+            // Burada rüzgar ve neme göre basit bir yaklaşık değer kullanabiliriz ama daha doğrusu aynı temp kullanılabilir.
+            // Kullanıcıya bilgi vermek için gerçek sıcaklığa yakın bir değer gösterelim. Basitlik: hissetme = temp - (windSpeed > 20 ? 2 : 0)
+            let feelsLike = temp;
+            if (windSpeed > 20) feelsLike = temp - 2;
+            else if (humidity > 80 && temp > 20) feelsLike = temp + 1;
+            // Şehir adı: eğer customCityName varsa onu kullan, yoksa koordinatları göster.
+            let displayCity = customCityName ? customCityName : `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
+            
+            // Şehir adını daha temiz göstermek için eğer customCityName yoksa ve koordinat varsa güzel yazalım.
+            if (!customCityName) {
+                displayCity = `📍 Konum (${lat.toFixed(1)}°, ${lon.toFixed(1)}°)`;
+            }
+            
+            // HTML güncellemesi
+            weatherContent.innerHTML = `
+                <div class="weather-card">
+                    <div class="city-name">${escapeHtml(displayCity)}</div>
+                    <div class="weather-main">
+                        <div class="weather-icon">${weatherInfo.icon}</div>
+                        <div class="temperature">${temp}°C</div>
+                        <div class="feels-like">Hissedilen: ${feelsLike}°C</div>
+                        <div class="weather-desc">${weatherInfo.text}</div>
+                    </div>
+                    <div class="details">
+                        <div class="detail-item">
+                            <div class="detail-label">Nem</div>
+                            <div class="detail-value">${humidity}%</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Rüzgar</div>
+                            <div class="detail-value">${windSpeed} km/h</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        } catch (err) {
+            console.error(err);
+            showError("Hava durumu alınamadı. İnternet bağlantınızı kontrol edin.");
+        }
+    }
+
+    // Geocoding: şehir adından koordinat bul (Open-Meteo Geocoding)
+    async function getCoordinatesFromCity(cityName) {
+        if (!cityName.trim()) throw new Error("Lütfen bir şehir adı girin.");
+        const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=1&language=tr&format=json`;
+        const resp = await fetch(geoUrl);
+        if (!resp.ok) throw new Error("Coğrafi kodlama servisi hatası.");
+        const data = await resp.json();
+        if (!data.results || data.results.length === 0) {
+            throw new Error(`"${cityName}" için sonuç bulunamadı. Lütfen geçerli bir şehir yazın.`);
+        }
+        const result = data.results[0];
+        return {
+            lat: result.latitude,
+            lon: result.longitude,
+            name: result.name,
+            country: result.country
+        };
+    }
+
+    // Şehir adı ile arama butonu tetikleyici
+    async function searchCityWeather() {
+        const cityRaw = cityInput.value.trim();
+        if (!cityRaw) {
+            showError("Bir şehir adı girin (örn: İstanbul, Londra)");
+            return;
+        }
+        showLoading();
+        try {
+            const { lat, lon, name, country } = await getCoordinatesFromCity(cityRaw);
+            const fullCityName = country ? `${name}, ${country}` : name;
+            await fetchWeatherByCoords(lat, lon, fullCityName);
+            // inputa odak kayması yapabiliriz
+        } catch (error) {
+            showError(error.message || "Şehir bulunamadı, lütfen tekrar deneyin.");
+        }
+    }
+
+    // Mevcut konum (GPS)
+    function getCurrentLocationWeather() {
+        if (!navigator.geolocation) {
+            showError("Tarayıcınız konum desteği sunmuyor. Lütfen şehir adı ile arama yapın.");
+            return;
+        }
+        showLoading();
+        navigator.geolocation.getCurrentPosition(
+            async (position) => {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+                // Ters coğrafi kodlama için ekstra servis kullanmadan konum bazlı gösterim
+                // Open-Meteo geocoding tersine çevirme için ek API kullanabiliriz ama ek yük olmaması için "Mevcut Konum" yazdıralım.
+                // Dilersen basitçe kullanıcıya koordinatları gösterelim, daha temiz: "Mevcut Konumum"
+                try {
+                    // Yakın şehir adını göstermek için opsiyonel: Nominatim kullanabilirdik ama ek api key yok.
+                    // Bunun yerine koordinatlardan tahmini ilçe için fazla uğraşmayalım, güzel görünmesi için:
+                    await fetchWeatherByCoords(lat, lon, "📍 Mevcut Konumunuz");
+                } catch (err) {
+                    fetchWeatherByCoords(lat, lon, "📍 Konumum");
+                }
+            },
+            (error) => {
+                console.warn(error);
+                let msg = "Konum alınamadı. Lütfen konum izni verin veya şehir adı ile arayın.";
+                if (error.code === 1) msg = "Konum izni reddedildi. Ayarlardan izin verip tekrar deneyin.";
+                else if (error.code === 2) msg = "Konum servisi kullanılamıyor.";
+                showError(msg);
+            },
+            { enableHighAccuracy: false, timeout: 10000 }
+        );
+    }
+
+    // XSS koruması için basit escape
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    // Varsayılan olarak sayfa yüklendiğinde örnek bir şehir göster (İstanbul)
+    async function loadDefaultCity() {
+        showLoading();
+        try {
+            const defaultCity = "İstanbul";
+            const { lat, lon, name, country } = await getCoordinatesFromCity(defaultCity);
+            const fullName = `${name}, ${country}`;
+            await fetchWeatherByCoords(lat, lon, fullName);
+            cityInput.value = defaultCity;
+        } catch (err) {
+            // Eğer İstanbul bulunamazsa (çok düşük ihtimal) manuel koordinat ekleyelim
+            console.warn("Varsayılan şehir hatası, fallback koordinat", err);
+            await fetchWeatherByCoords(41.0082, 28.9784, "İstanbul, TR");
+            cityInput.value = "İstanbul";
+        }
+    }
+
+    // Event Listeners
+    searchBtn.addEventListener('click', searchCityWeather);
+    locationBtn.addEventListener('click', getCurrentLocationWeather);
+    cityInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            searchCityWeather();
+        }
+    });
+
+    // Başlangıç: İstanbul hava durumu göster
+    loadDefaultCity().catch(() => {
+        // tamamen hata alınırsa basit kart göster
+        weatherContent.innerHTML = `<div class="weather-card" style="text-align:center;">🔌 Bağlantı hatası, yenilemeyi deneyin</div>`;
+    });
+</script>
+</body>
+</html>
